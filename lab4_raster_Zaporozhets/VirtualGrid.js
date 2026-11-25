@@ -1,8 +1,4 @@
 
-/**
- * Класс VirtualGrid (Шаг 1. Изоляция рендеринга).
- * Хранит двумерную матрицу пикселей.
- */
 class VirtualGrid {
     constructor(width, height) {
         this.width = width;
@@ -14,7 +10,6 @@ class VirtualGrid {
         this.pixels.fill(0);
     }
     
-    // Интерфейс IRasterTarget: метод установки пикселя с интенсивностью
     setPixel(x, y, intensity = 1.0) {
         x = Math.round(x);
         y = Math.round(y);

@@ -1,12 +1,6 @@
-
-/**
- * Библиотека RasterEngine
- * Содержит чистые математические реализации алгоритмов растеризации,
- * работающие во всех октантах, принимающие коллбэк для отрисовки пикселя.
- */
 class RasterEngine {
     
-    // Пошаговый алгоритм
+
     static StepByStepLine(x0, y0, x1, y1, setPixel) {
         const dx = x1 - x0;
         const dy = y1 - y0;
@@ -29,7 +23,6 @@ class RasterEngine {
         }
     }
 
-    // Алгоритм ЦДА (DDA)
     static DDALine(x0, y0, x1, y1, setPixel) {
         const dx = x1 - x0;
         const dy = y1 - y0;
@@ -53,7 +46,6 @@ class RasterEngine {
         }
     }
 
-    // Обобщенный алгоритм Брезенхема для линии (все 8 октантов)
     static BresenhamLine(x0, y0, x1, y1, setPixel) {
         let dx = Math.abs(x1 - x0);
         let sx = x0 < x1 ? 1 : -1;
@@ -70,7 +62,6 @@ class RasterEngine {
         }
     }
 
-    // Алгоритм Брезенхема для окружности
     static BresenhamCircle(xc, yc, r, setPixel) {
         let x = 0;
         let y = r;
@@ -96,7 +87,6 @@ class RasterEngine {
         }
     }
 
-    // Алгоритм Ву (Wu) - Сглаживание со справедливым вычислением Alpha
     static WuLine(x0, y0, x1, y1, setPixel) {
         const plot = (x, y, c) => setPixel(x, y, c);
         const ipart = (x) => Math.floor(x);
@@ -162,8 +152,7 @@ class RasterEngine {
         }
     }
 
-    // Алгоритм Кастла-Питвея (Castle-Piteway) для генерации конических сечений (эллипс)
-    // Реализовано в целых числах без плавающей точки, опираясь на оценку ошибки.
+
     static CastlePitewayEllipse(xc, yc, a, b, setPixel) {
         let x = 0;
         let y = b;

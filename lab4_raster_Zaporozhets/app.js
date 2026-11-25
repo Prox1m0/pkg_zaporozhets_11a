@@ -77,21 +77,18 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     chartCanvas.style.display = 'none';
 });
 
-// Инициализация при загрузке
+
 painter.draw();
 
-// ---------------------------------------------------------
-// БЕНЧМАРК (СТРЕСС-ТЕСТ)
-// ---------------------------------------------------------
+
 document.getElementById('benchBtn').addEventListener('click', () => {
     const linesCount = 100000;
     const circlesCount = 50000;
     const resultsDiv = document.getElementById('benchResults');
     resultsDiv.innerHTML = "Выполнение стресс-теста, подождите...";
     
-    // Запускаем через setTimeout, чтобы UI успел обновиться
+
     setTimeout(() => {
-        // Подготовка виртуального полигона больших размеров, чтобы не засорять экран
         const bigGrid = new VirtualGrid(1000, 1000);
         const mockSetPixel = (x, y, i) => bigGrid.setPixel(x, y, i);
         
@@ -106,9 +103,9 @@ document.getElementById('benchBtn').addEventListener('click', () => {
         }
         let ddaTime = performance.now() - ddaStart;
 
-        bigGrid.clear(); // очистка
+        bigGrid.clear(); 
 
-        // 2. Тест Брезенхем (Линия)
+
         let bresStart = performance.now();
         for (let i = 0; i < linesCount; i++) {
             let x0 = Math.floor(Math.random() * 800) + 100;
@@ -121,7 +118,6 @@ document.getElementById('benchBtn').addEventListener('click', () => {
 
         bigGrid.clear();
 
-        // 3. Тест Брезенхем (Окружность)
         let circStart = performance.now();
         for (let i = 0; i < circlesCount; i++) {
             let xc = Math.floor(Math.random() * 800) + 100;
@@ -139,7 +135,6 @@ document.getElementById('benchBtn').addEventListener('click', () => {
             <i>Брезенхем оказался на ${(((ddaTime - bresTime)/ddaTime)*100).toFixed(1)}% быстрее ЦДА.</i>
         `;
 
-        // Отрисовка простого графика
         chartCanvas.style.display = 'block';
         const ctx = chartCanvas.getContext('2d');
         ctx.clearRect(0,0, chartCanvas.width, chartCanvas.height);
@@ -162,11 +157,10 @@ document.getElementById('benchBtn').addEventListener('click', () => {
         drawBar(startX + barWidth + gap, bresTime, "Брезенхем (Л)", "#74b9ff");
         drawBar(startX + (barWidth + gap)*2, circTime, "Брезенхем (О)", "#55efc4");
 
-        // Рисуем оси
         ctx.strokeStyle = '#000';
         ctx.beginPath();
         ctx.moveTo(30, 20); ctx.lineTo(30, 180); ctx.lineTo(380, 180);
         ctx.stroke();
 
-    }, 50); // задержка
+    }, 50); 
 });

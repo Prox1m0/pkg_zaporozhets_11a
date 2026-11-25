@@ -1,8 +1,3 @@
-
-/**
- * Класс GridPainter
- * Отрисовывает интерфейс: сетку, оси, подписи и виртуальные пиксели.
- */
 class GridPainter {
     constructor(canvas, virtualGrid, cellSize) {
         this.canvas = canvas;
@@ -28,11 +23,11 @@ class GridPainter {
         const h = this.grid.height;
         const cs = this.cellSize;
         
-        // Математический центр сетки (соответствует точке 0,0)
+
         const cx = Math.floor(w / 2);
         const cy = Math.floor(h / 2);
 
-        // 1. Отрисовка пикселей из VirtualGrid
+
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
                 const intensity = this.grid.getPixel(x, y);
@@ -43,7 +38,7 @@ class GridPainter {
             }
         }
         
-        // 2. Отрисовка линий сетки
+
         this.ctx.strokeStyle = '#e0e0e0';
         this.ctx.lineWidth = 1;
         this.ctx.beginPath();
@@ -57,39 +52,35 @@ class GridPainter {
         }
         this.ctx.stroke();
 
-        // 3. Отрисовка осей координат (толстые линии)
         this.ctx.strokeStyle = '#ff5555';
         this.ctx.lineWidth = 2;
         this.ctx.beginPath();
-        // Вертикальная ось Y
+
         this.ctx.moveTo(cx * cs, 0);
         this.ctx.lineTo(cx * cs, h * cs);
-        // Горизонтальная ось X
+
         this.ctx.moveTo(0, cy * cs);
         this.ctx.lineTo(w * cs, cy * cs);
         this.ctx.stroke();
         
-        // 4. Подписи координат
         this.ctx.fillStyle = '#333';
         this.ctx.font = '10px Arial';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         
-        // Подписи X
+
         for (let x = 0; x < w; x++) {
             if (Math.abs(x - cx) % 5 === 0 && x !== cx) { // Каждые 5 клеток
                 this.ctx.fillText((x - cx).toString(), x * cs + cs/2, cy * cs + 10);
             }
         }
-        // Подписи Y
+
         for (let y = 0; y < h; y++) {
             if (Math.abs(y - cy) % 5 === 0 && y !== cy) {
-                // В экранных координатах Y идет вниз, математически - вверх
                 this.ctx.fillText((cy - y).toString(), cx * cs + 15, y * cs + cs/2);
             }
         }
         
-        // Подпись начала координат
         this.ctx.fillText("0", cx * cs - 8, cy * cs + 10);
     }
 }
