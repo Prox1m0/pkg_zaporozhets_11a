@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа 5 — Вариант 9</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Лабораторная работа 5: Алгоритмы отсечения (Вариант 9)</h1>
+
+        <div class="tabs">
+            <button id="tabSegments" class="tab active">Часть 1: Отрезки (Средняя точка)</button>
+            <button id="tabPolygon" class="tab">Часть 2: Выпуклый многоугольник (Сазерленд–Ходжман)</button>
+        </div>
+
+        <div class="workspace">
+            <div class="controls">
+                <label class="label" for="fileInput">Загрузить файл (.txt):</label>
+                <input type="file" id="fileInput" accept=".txt">
+
+                <label class="label" for="dataInput">Входные данные:</label>
+                <textarea id="dataInput" rows="12" spellcheck="false"></textarea>
+
+                <div class="buttons">
+                    <button id="btnRun" class="btn primary">Выполнить отсечение</button>
+                    <button id="btnSample" class="btn">Пример</button>
+                </div>
+
+                <div id="errorBox" class="error"></div>
+
+                <div class="format-hint" id="formatHint"></div>
+            </div>
+
+            <div class="canvas-block">
+                <canvas id="canvas" width="760" height="540"></canvas>
+                <div class="legend">
+                    <span><i class="swatch window"></i> Отсекающее окно</span>
+                    <span><i class="swatch original"></i> Исходные объекты</span>
+                    <span><i class="swatch visible"></i> Видимая часть</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
