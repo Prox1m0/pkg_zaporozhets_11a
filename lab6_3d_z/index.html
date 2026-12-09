@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа 6 — 3D модель буквы Z</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="header">
+                <h1>Лаб. работа №6 — Буква «Z»</h1>
+                <div class="header-actions">
+                    <button id="btn-reset-view" class="btn secondary">Сброс камеры</button>
+                    <button id="btn-reset-model" class="btn danger">Сброс модели</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Перенос (dX, dY, dZ)</h2>
+                <div class="row-3">
+                    <input type="number" id="trans-x" value="1.0" step="0.5" placeholder="dX" title="dX">
+                    <input type="number" id="trans-y" value="0.0" step="0.5" placeholder="dY" title="dY">
+                    <input type="number" id="trans-z" value="0.0" step="0.5" placeholder="dZ">
+                </div>
+                <button id="btn-translate" class="btn primary">Перенести</button>
+            </div>
+
+            <div class="card">
+                <h2>Масштабирование (sX, sY, sZ)</h2>
+                <div class="row-3">
+                    <input type="number" id="scale-x" value="1.2" step="0.1" placeholder="sX" title="sX">
+                    <input type="number" id="scale-y" value="1.2" step="0.1" placeholder="sY" title="sY">
+                    <input type="number" id="scale-z" value="1.2" step="0.1" placeholder="sZ" title="sZ">
+                </div>
+                <button id="btn-scale" class="btn primary">Масштабировать</button>
+            </div>
+
+            <div class="card">
+                <h2>Вращение вокруг оси P₁P₂</h2>
+                <div class="axis-group">
+                    <span class="label">P₁ (x₁, y₁, z₁):</span>
+                    <div class="row-3">
+                        <input type="number" id="axis-x1" value="0" step="0.5">
+                        <input type="number" id="axis-y1" value="0" step="0.5">
+                        <input type="number" id="axis-z1" value="0" step="0.5">
+                    </div>
+                </div>
+                <div class="axis-group">
+                    <span class="label">P₂ (x₂, y₂, z₂):</span>
+                    <div class="row-3">
+                        <input type="number" id="axis-x2" value="1" step="0.5">
+                        <input type="number" id="axis-y2" value="1" step="0.5">
+                        <input type="number" id="axis-z2" value="0" step="0.5">
+                    </div>
+                </div>
+                <div class="row-angle">
+                    <input type="number" id="rot-angle" value="30" step="5" title="Угол в градусах">
+                    <span class="deg">°</span>
+                    <button id="btn-rotate" class="btn primary">Повернуть</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Итоговая матрица M (4×4)</h2>
+                <div id="matrix-output" class="matrix"></div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="view-3d">
+                <span class="badge">3D Каркас (Oxyz)</span>
+                <canvas id="canvas-3d"></canvas>
+            </div>
+            <div class="projections">
+                <div class="proj">
+                    <span class="badge">Проекция Oxy</span>
+                    <canvas id="canvas-oxy"></canvas>
+                </div>
+                <div class="proj">
+                    <span class="badge">Проекция Oxz</span>
+                    <canvas id="canvas-oxz"></canvas>
+                </div>
+                <div class="proj">
+                    <span class="badge">Проекция Oyz</span>
+                    <canvas id="canvas-oyz"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="math3d.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

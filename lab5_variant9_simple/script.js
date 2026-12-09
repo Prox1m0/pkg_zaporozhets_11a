@@ -1,6 +1,6 @@
 // Лабораторная работа 5 (Вариант 9)
-// Часть 1: Алгоритм средней точки (отсечение отрезков)
-// Часть 2: Алгоритм Сазерленда–Ходжмана (отсечение выпуклого многоугольника)
+// Часть 1: Алгоритм средней точки (отсечение отрезков прямоугольным окном)
+// Часть 2: Алгоритм Сазерленда–Ходжмана (отсечение произвольным выпуклым многоугольником)
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -34,7 +34,12 @@ const SAMPLE_POLYGON = `6
 6 1
 2 5
 -4 4
--3 -2 4 3`;
+5
+-3 -3
+3 -2
+4 2
+0 4
+-4 1`;
 
 const HINT_SEGMENTS = `Формат файла (отрезки):
 n
@@ -43,14 +48,18 @@ X1_1 Y1_1 X2_1 Y2_1
 X1_n Y1_n X2_n Y2_n
 Xmin Ymin Xmax Ymax`;
 
-const HINT_POLYGON = `Формат файла (выпуклый многоугольник):
+const HINT_POLYGON = `Формат файла (многоугольник + выпуклый отсекатель):
 n
-X_1 Y_1
-...
-X_n Y_n
-Xmin Ymin Xmax Ymax`;
+X_1 Y_1  ...  X_n Y_n   (отсекаемый)
+m
+CX_1 CY_1 ... CX_m CY_m (выпуклый отсекатель)
+* Вместо m и вершин можно указать 4 числа:
+  Xmin Ymin Xmax Ymax`;
 
-// АЛГОРИТМ СРЕДНЕЙ ТОЧКИ (MIDPOINT SUBDIVISION)
+// ============================================================================
+// ЧАСТЬ 1: АЛГОРИТМ СРЕДНЕЙ ТОЧКИ (MIDPOINT SUBDIVISION)
+// ============================================================================
+
 const INSIDE = 0; // 0000
 const LEFT   = 1; // 0001
 const RIGHT  = 2; // 0010
@@ -99,73 +108,111 @@ function clipSegmentMidpoint(p1, p2, win, result, depth = 0) {
     clipSegmentMidpoint(mid, p2, win, result, depth + 1);
 }
 
-//ОТСЕЧЕНИЕ ВЫПУКЛОГО МНОГОУГОЛЬНИКА (САЗЕРЛЕНД–ХОДЖМАН)
-function clipPolygonAgainstEdge(poly, isInside, intersect) {
+// ============================================================================
+// ЧАСТЬ 2: ОТСЕЧЕНИЕ ПРОИЗВОЛЬНЫМ ВЫПУКЛЫМ МНОГОУГОЛЬНИКОМ (САЗЕРЛЕНД–ХОДЖМАН)
+// ============================================================================
+
+// Ориентированная площадь многоугольника:
+// > 0 => обход против часовой стрелки (CCW), < 0 => по часовой (CW)
+function signedArea(poly) {
+    let area = 0;
+    for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        area += a.x * b.y - b.x * a.y;
+    }
+    return area / 2;
+}
+
+// Проверка, что многоугольник-отсекатель является выпуклым
+function isConvexPolygon(poly) {
+    if (poly.length < 3) return false;
+    let sign = 0;
+    for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const c = poly[(i + 2) % poly.length];
+        const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+        if (Math.abs(cross) > 1e-9) {
+            const cur = cross > 0 ? 1 : -1;
+            if (sign === 0) sign = cur;
+            else if (sign !== cur) return false;
+        }
+    }
+    return sign !== 0;
+}
+
+// Проверка: находится ли точка P в левой (внутренней) полуплоскости
+// направленного ребра edgeA -> edgeB (при обходе отсекателя против часовой стрелки)
+function isInsideEdge(p, edgeA, edgeB) {
+    const cross = (edgeB.x - edgeA.x) * (p.y - edgeA.y) - (edgeB.y - edgeA.y) * (p.x - edgeA.x);
+    return cross >= -1e-9;
+}
+
+// Пересечение отрезка [S, E] с прямой, проходящей через ребро отсекателя [edgeA, edgeB]
+function intersectLines(s, e, edgeA, edgeB) {
+    const dx1 = e.x - s.x;
+    const dy1 = e.y - s.y;
+    const dx2 = edgeB.x - edgeA.x;
+    const dy2 = edgeB.y - edgeA.y;
+
+    const denom = dx1 * dy2 - dy1 * dx2;
+    if (Math.abs(denom) < 1e-12) {
+        return { x: s.x, y: s.y };
+    }
+
+    const t = ((edgeA.x - s.x) * dy2 - (edgeA.y - s.y) * dx2) / denom;
+    return {
+        x: s.x + t * dx1,
+        y: s.y + t * dy1
+    };
+}
+
+// Отсечение многоугольника poly одним ребром отсекателя [edgeA, edgeB]
+function clipPolygonAgainstEdge(poly, edgeA, edgeB) {
     const output = [];
     if (poly.length === 0) return output;
 
     let S = poly[poly.length - 1];
     for (let i = 0; i < poly.length; i++) {
         const E = poly[i];
-        const sIn = isInside(S);
-        const eIn = isInside(E);
+        const sIn = isInsideEdge(S, edgeA, edgeB);
+        const eIn = isInsideEdge(E, edgeA, edgeB);
 
         if (eIn) {
-            if (!sIn) output.push(intersect(S, E));
+            if (!sIn) output.push(intersectLines(S, E, edgeA, edgeB));
             output.push(E);
         } else if (sIn) {
-            output.push(intersect(S, E));
+            output.push(intersectLines(S, E, edgeA, edgeB));
         }
         S = E;
     }
     return output;
 }
 
-function clipPolygonSutherlandHodgman(polygon, win) {
+// Конвейер отсечения многоугольника polygon произвольным выпуклым многоугольником clipper
+function clipPolygonSutherlandHodgman(polygon, clipper) {
+    if (!isConvexPolygon(clipper)) {
+        throw new Error("Многоугольник-отсекатель должен быть выпуклым!");
+    }
+
+    // Приводим обход вершин отсекателя к направлению против часовой стрелки (CCW),
+    // чтобы внутренняя область всегда находилась слева от каждого ребра edgeA -> edgeB
+    const ccwClipper = signedArea(clipper) < 0 ? clipper.slice().reverse() : clipper.slice();
+
     let result = polygon.slice();
-
-    // 1. Левая граница: x >= xmin
-    result = clipPolygonAgainstEdge(
-        result,
-        p => p.x >= win.xmin,
-        (a, b) => ({
-            x: win.xmin,
-            y: a.y + (b.y - a.y) * (win.xmin - a.x) / (b.x - a.x)
-        })
-    );
-
-    // 2. Правая граница: x <= xmax
-    result = clipPolygonAgainstEdge(
-        result,
-        p => p.x <= win.xmax,
-        (a, b) => ({
-            x: win.xmax,
-            y: a.y + (b.y - a.y) * (win.xmax - a.x) / (b.x - a.x)
-        })
-    );
-
-    // 3. Нижняя граница: y >= ymin
-    result = clipPolygonAgainstEdge(
-        result,
-        p => p.y >= win.ymin,
-        (a, b) => ({
-            x: a.x + (b.x - a.x) * (win.ymin - a.y) / (b.y - a.y),
-            y: win.ymin
-        })
-    );
-
-    // 4. Верхняя граница: y <= ymax
-    result = clipPolygonAgainstEdge(
-        result,
-        p => p.y <= win.ymax,
-        (a, b) => ({
-            x: a.x + (b.x - a.x) * (win.ymax - a.y) / (b.y - a.y),
-            y: win.ymax
-        })
-    );
-
+    for (let i = 0; i < ccwClipper.length; i++) {
+        const edgeA = ccwClipper[i];
+        const edgeB = ccwClipper[(i + 1) % ccwClipper.length];
+        result = clipPolygonAgainstEdge(result, edgeA, edgeB);
+        if (result.length === 0) break;
+    }
     return result;
 }
+
+// ============================================================================
+// ПАРСИНГ ВХОДНЫХ ДАННЫХ
+// ============================================================================
 
 function getCleanLines(text) {
     return text
@@ -174,7 +221,6 @@ function getCleanLines(text) {
         .filter(line => line.length > 0);
 }
 
-// Парсинг
 function parseSegments(text) {
     const lines = getCleanLines(text);
     if (lines.length < 2) throw new Error("Недостаточно строк во входных данных.");
@@ -211,13 +257,13 @@ function parseSegments(text) {
     return { segments, win };
 }
 
-function parsePolygon(text) {
+function parsePolygonAndClipper(text) {
     const lines = getCleanLines(text);
-    if (lines.length < 5) throw new Error("Нужно минимум 3 вершины многоугольника и строка окна.");
+    if (lines.length < 5) throw new Error("Недостаточно строк во входных данных.");
 
     const n = parseInt(lines[0], 10);
     if (isNaN(n) || n < 3 || lines.length < n + 2) {
-        throw new Error("Некорректное число вершин n (минимум 3) или не хватает строк.");
+        throw new Error("Некорректное число вершин многоугольника n (минимум 3).");
     }
 
     const polygon = [];
@@ -229,23 +275,45 @@ function parsePolygon(text) {
         polygon.push({ x: nums[0], y: nums[1] });
     }
 
-    const w = lines[n + 1].split(/\s+/).map(Number);
-    if (w.length < 4 || w.slice(0, 4).some(isNaN)) {
-        throw new Error("Ошибка в строке окна: нужно 4 числа (Xmin Ymin Xmax Ymax).");
+    // Проверяем формат отсекателя:
+    // либо 4 числа (Xmin Ymin Xmax Ymax) -> превращаем в 4-угольник,
+    // либо число вершин m и далее m строк (CX CY)
+    const nextNums = lines[n + 1].split(/\s+/).map(Number);
+    if (nextNums.length >= 4 && !nextNums.slice(0, 4).some(isNaN)) {
+        const xmin = Math.min(nextNums[0], nextNums[2]);
+        const ymin = Math.min(nextNums[1], nextNums[3]);
+        const xmax = Math.max(nextNums[0], nextNums[2]);
+        const ymax = Math.max(nextNums[1], nextNums[3]);
+        const clipper = [
+            { x: xmin, y: ymin },
+            { x: xmax, y: ymin },
+            { x: xmax, y: ymax },
+            { x: xmin, y: ymax }
+        ];
+        return { polygon, clipper };
     }
 
-    const win = {
-        xmin: Math.min(w[0], w[2]),
-        ymin: Math.min(w[1], w[3]),
-        xmax: Math.max(w[0], w[2]),
-        ymax: Math.max(w[1], w[3])
-    };
+    const m = parseInt(lines[n + 1], 10);
+    if (isNaN(m) || m < 3 || lines.length < n + 2 + m) {
+        throw new Error("Укажите число вершин отсекателя m (>= 3) и m строк координат CX CY (или 4 числа окна).");
+    }
 
-    return { polygon, win };
+    const clipper = [];
+    for (let j = 0; j < m; j++) {
+        const nums = lines[n + 2 + j].split(/\s+/).map(Number);
+        if (nums.length < 2 || nums.slice(0, 2).some(isNaN)) {
+            throw new Error(`Ошибка в строке отсекателя ${n + 3 + j}: нужно 2 числа (CX CY).`);
+        }
+        clipper.push({ x: nums[0], y: nums[1] });
+    }
+
+    return { polygon, clipper };
 }
 
-
+// ============================================================================
 // ВИЗУАЛИЗАЦИЯ НА CANVAS
+// ============================================================================
+
 function computeTransform(points) {
     let minX = 0, maxX = 0, minY = 0, maxY = 0;
     for (const p of points) {
@@ -280,7 +348,7 @@ function drawCoordinateSystem(transform) {
 
     const { scale, centerX, centerY, toScreen } = transform;
 
-    // Выбираем удобный шаг сетки
+    // Шаг сетки
     const rawStep = 60 / scale;
     const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
     const norm = rawStep / pow10;
@@ -349,7 +417,7 @@ function drawCoordinateSystem(transform) {
         }
     }
 
-    // Подписи осей X, Y, 0
+    // Подписи осей X, Y
     ctx.font = "bold 12px Arial, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
@@ -360,16 +428,25 @@ function drawCoordinateSystem(transform) {
     ctx.fillText("Y", Math.min(Math.max(origin.x + 6, 4), canvas.width - 16), 4);
 }
 
-function drawWindow(win, toScreen) {
-    const bl = toScreen(win.xmin, win.ymin);
-    const tr = toScreen(win.xmax, win.ymax);
+function drawPolygon(poly, toScreen, strokeColor, fillColor, lineWidth = 2, dashed = false) {
+    if (poly.length < 3) return;
+    ctx.beginPath();
+    poly.forEach((p, idx) => {
+        const sp = toScreen(p.x, p.y);
+        if (idx === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+    });
+    ctx.closePath();
 
-    ctx.fillStyle = "rgba(37, 99, 235, 0.08)";
-    ctx.fillRect(bl.x, tr.y, tr.x - bl.x, bl.y - tr.y);
-
-    ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bl.x, tr.y, tr.x - bl.x, bl.y - tr.y);
+    if (fillColor) {
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    if (dashed) ctx.setLineDash([]);
 }
 
 function render() {
@@ -389,7 +466,14 @@ function render() {
 
             const transform = computeTransform(allPoints);
             drawCoordinateSystem(transform);
-            drawWindow(win, transform.toScreen);
+
+            const winPoly = [
+                { x: win.xmin, y: win.ymin },
+                { x: win.xmax, y: win.ymin },
+                { x: win.xmax, y: win.ymax },
+                { x: win.xmin, y: win.ymax }
+            ];
+            drawPolygon(winPoly, transform.toScreen, "#2563eb", "rgba(37, 99, 235, 0.08)", 2, false);
 
             // 1. Исходные отрезки (красный пунктир)
             ctx.strokeStyle = "#ef4444";
@@ -422,56 +506,29 @@ function render() {
                 }
             }
         } else {
-            const { polygon, win } = parsePolygon(dataInput.value);
-            const clipped = clipPolygonSutherlandHodgman(polygon, win);
+            const { polygon, clipper } = parsePolygonAndClipper(dataInput.value);
+            const clipped = clipPolygonSutherlandHodgman(polygon, clipper);
 
-            const allPoints = [
-                { x: win.xmin, y: win.ymin },
-                { x: win.xmax, y: win.ymax },
-                ...polygon
-            ];
-
-            const transform = computeTransform(allPoints);
+            const transform = computeTransform([...polygon, ...clipper]);
             drawCoordinateSystem(transform);
-            drawWindow(win, transform.toScreen);
 
-            // 1. Исходный многоугольник (красный пунктир)
-            ctx.beginPath();
-            polygon.forEach((p, idx) => {
-                const sp = transform.toScreen(p.x, p.y);
-                if (idx === 0) ctx.moveTo(sp.x, sp.y);
-                else ctx.lineTo(sp.x, sp.y);
-            });
-            ctx.closePath();
-            ctx.fillStyle = "rgba(239, 68, 68, 0.10)";
-            ctx.fill();
-            ctx.strokeStyle = "#ef4444";
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([6, 4]);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            // 1. Выпуклый многоугольник-отсекатель (синий)
+            drawPolygon(clipper, transform.toScreen, "#2563eb", "rgba(37, 99, 235, 0.08)", 2, false);
 
-            // 2. Отсечённый (видимый) многоугольник (зелёный)
-            if (clipped.length >= 3) {
-                ctx.beginPath();
-                clipped.forEach((p, idx) => {
-                    const sp = transform.toScreen(p.x, p.y);
-                    if (idx === 0) ctx.moveTo(sp.x, sp.y);
-                    else ctx.lineTo(sp.x, sp.y);
-                });
-                ctx.closePath();
-                ctx.fillStyle = "rgba(16, 185, 129, 0.28)";
-                ctx.fill();
-                ctx.strokeStyle = "#10b981";
-                ctx.lineWidth = 3;
-                ctx.stroke();
-            }
+            // 2. Исходный многоугольник (красный пунктир)
+            drawPolygon(polygon, transform.toScreen, "#ef4444", "rgba(239, 68, 68, 0.10)", 1.5, true);
+
+            // 3. Отсечённый многоугольник (зелёный)
+            drawPolygon(clipped, transform.toScreen, "#10b981", "rgba(16, 185, 129, 0.28)", 3, false);
         }
     } catch (err) {
         errorBox.textContent = err.message;
     }
 }
 
+// ============================================================================
+// СОБЫТИЯ ИНТЕРФЕЙСА
+// ============================================================================
 
 function switchMode(mode) {
     currentMode = mode;

@@ -1,0 +1,212 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 310px;
+    min-width: 310px;
+    background: #1e293b;
+    border-right: 1px solid #334155;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+
+.header h1 {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    color: #f8fafc;
+}
+
+.header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card h2 {
+    font-size: 0.85rem;
+    color: #38bdf8;
+    font-weight: 600;
+}
+
+.label {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.row-angle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.row-angle input {
+    width: 75px;
+}
+
+.deg {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.row-angle .btn {
+    flex: 1;
+}
+
+input[type="number"] {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    color: #f8fafc;
+    padding: 5px 6px;
+    font-size: 0.82rem;
+    font-family: monospace;
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: #38bdf8;
+}
+
+.btn {
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn.primary {
+    background: #0284c7;
+    color: #fff;
+}
+
+.btn.primary:hover {
+    background: #0369a1;
+}
+
+.btn.secondary {
+    background: #334155;
+    color: #f1f5f9;
+}
+
+.btn.secondary:hover {
+    background: #475569;
+}
+
+.btn.danger {
+    background: #be123c;
+    color: #fff;
+}
+
+.btn.danger:hover {
+    background: #9f1239;
+}
+
+.matrix {
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 0.75rem;
+    color: #34d399;
+    line-height: 1.5;
+}
+
+.matrix-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: right;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+    min-width: 0;
+}
+
+.view-3d {
+    flex: 1.6;
+    position: relative;
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.projections {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    min-height: 200px;
+}
+
+.proj {
+    position: relative;
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.badge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
