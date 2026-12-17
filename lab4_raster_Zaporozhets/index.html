@@ -44,17 +44,37 @@
                     <div><label>Ry:</label><input type="number" id="ry" value="8"></div>
                 </div>
             </div>
+
+            <div class="control-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="showAlphaToggle" checked>
+                    Показывать значения Alpha (интенсивность) на пикселях
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="showIdealLineToggle" checked>
+                    Показывать идеальную линию и пары Ву
+                </label>
+            </div>
+
             <button id="drawBtn">Нарисовать</button>
             <button id="clearBtn">Очистить сетку</button>
+
+            <div id="wuInspector" class="inspector-box">
+                <h3>Пояснение сглаживания (Алгоритм Ву)</h3>
+                <p id="wuSummary" class="inspector-text">
+                    Выберите алгоритм Ву и нажмите «Нарисовать», чтобы увидеть разбор пары соседних пикселей, долю покрытия (fpart / rfpart) и значения Alpha.
+                </p>
+                <div id="wuStepsList" class="wu-steps"></div>
+            </div>
             
             <hr>
             <h2>Управление сеткой</h2>
             <div class="control-group">
-                <label>Размер пикселя (Масштаб): <span id="scaleVal">20</span>px</label>
-                <input type="range" id="scaleRange" min="5" max="40" value="20">
+                <label>Размер пикселя (Масштаб): <span id="scaleVal">24</span>px</label>
+                <input type="range" id="scaleRange" min="10" max="44" value="24">
             </div>
             <div class="help-text">
-                <p><b>Привязка координат:</b> Математические целочисленные координаты (X,Y) проецируются на центры дискретных ячеек сетки. Левый нижний угол экрана соответствует логическому минимуму, а центр холста - точке (0,0).</p>
+                <p><b>Привязка координат:</b> Математические целочисленные координаты (X,Y) проецируются на дискретные ячейки сетки. Левый нижний угол экрана соответствует логическому минимуму, а центр холста - точке (0,0).</p>
             </div>
 
             <hr>

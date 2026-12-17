@@ -1,6 +1,5 @@
 const LetterZModel = (() => {
-    // 2D-контур заглавной латинской буквы Z (10 вершин, центрирован относительно (0,0))
-    const contour2D = [
+        const contour2D = [
         [-1.4,  2.0], // 0: верхний левый внешний
         [ 1.4,  2.0], // 1: верхний правый внешний
         [ 1.4,  1.2], // 2: верхний правый внутренний уступ
@@ -17,12 +16,10 @@ const LetterZModel = (() => {
     const zBack = -0.5;
     const n = contour2D.length;
 
-    // Массив координат вершин [x, y, z]
     const vertices = [];
     for (let i = 0; i < n; i++) vertices.push([contour2D[i][0], contour2D[i][1], zFront]);
     for (let i = 0; i < n; i++) vertices.push([contour2D[i][0], contour2D[i][1], zBack]);
 
-    // Ребра каркасной модели
     const edges = [];
     for (let i = 0; i < n; i++) {
         const next = (i + 1) % n;

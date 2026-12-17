@@ -1,6 +1,12 @@
+
+/**
+ * Библиотека RasterEngine
+ * Содержит чистые математические реализации алгоритмов растеризации,
+ * работающие во всех октантах, принимающие коллбэк для отрисовки пикселя.
+ */
 class RasterEngine {
     
-
+    // Пошаговый алгоритм
     static StepByStepLine(x0, y0, x1, y1, setPixel) {
         const dx = x1 - x0;
         const dy = y1 - y0;
@@ -23,6 +29,7 @@ class RasterEngine {
         }
     }
 
+    // Алгоритм ЦДА (DDA)
     static DDALine(x0, y0, x1, y1, setPixel) {
         const dx = x1 - x0;
         const dy = y1 - y0;
@@ -46,6 +53,7 @@ class RasterEngine {
         }
     }
 
+    // Обобщенный алгоритм Брезенхема для линии (все 8 октантов)
     static BresenhamLine(x0, y0, x1, y1, setPixel) {
         let dx = Math.abs(x1 - x0);
         let sx = x0 < x1 ? 1 : -1;
@@ -62,6 +70,7 @@ class RasterEngine {
         }
     }
 
+    // Алгоритм Брезенхема для окружности
     static BresenhamCircle(xc, yc, r, setPixel) {
         let x = 0;
         let y = r;
@@ -87,7 +96,9 @@ class RasterEngine {
         }
     }
 
-    static WuLine(x0, y0, x1, y1, setPixel) {
+    // Алгоритм Ву (Wu) - Сглаживание со справедливым вычислением Alpha
+    // Опциональный onStep позволяет собрать данные для визуализации пар пикселей и пояснений
+    static WuLine(x0, y0, x1, y1, setPixel, onStep = null) {
         const plot = (x, y, c) => setPixel(x, y, c);
         const ipart = (x) => Math.floor(x);
         const round = (x) => ipart(x + 0.5);
@@ -113,13 +124,41 @@ class RasterEngine {
         let xgap = rfpart(x0 + 0.5);
         let xpxl1 = xend;
         let ypxl1 = ipart(yend);
+        const alpha1A = rfpart(yend) * xgap;
+        const alpha1B = fpart(yend) * xgap;
 
         if (steep) {
-            plot(ypxl1, xpxl1, rfpart(yend) * xgap);
-            plot(ypxl1 + 1, xpxl1, fpart(yend) * xgap);
+            plot(ypxl1, xpxl1, alpha1A);
+            plot(ypxl1 + 1, xpxl1, alpha1B);
+            if (onStep) {
+                onStep({
+                    kind: 'start',
+                    steep,
+                    coord: xpxl1,
+                    exact: yend,
+                    fpart: fpart(yend),
+                    rfpart: rfpart(yend),
+                    xgap,
+                    p1: { x: ypxl1, y: xpxl1, alpha: alpha1A },
+                    p2: { x: ypxl1 + 1, y: xpxl1, alpha: alpha1B }
+                });
+            }
         } else {
-            plot(xpxl1, ypxl1, rfpart(yend) * xgap);
-            plot(xpxl1, ypxl1 + 1, fpart(yend) * xgap);
+            plot(xpxl1, ypxl1, alpha1A);
+            plot(xpxl1, ypxl1 + 1, alpha1B);
+            if (onStep) {
+                onStep({
+                    kind: 'start',
+                    steep,
+                    coord: xpxl1,
+                    exact: yend,
+                    fpart: fpart(yend),
+                    rfpart: rfpart(yend),
+                    xgap,
+                    p1: { x: xpxl1, y: ypxl1, alpha: alpha1A },
+                    p2: { x: xpxl1, y: ypxl1 + 1, alpha: alpha1B }
+                });
+            }
         }
         let intery = yend + gradient;
 
@@ -128,31 +167,89 @@ class RasterEngine {
         xgap = fpart(x1 + 0.5);
         let xpxl2 = xend;
         let ypxl2 = ipart(yend);
+        const alpha2A = rfpart(yend) * xgap;
+        const alpha2B = fpart(yend) * xgap;
 
         if (steep) {
-            plot(ypxl2, xpxl2, rfpart(yend) * xgap);
-            plot(ypxl2 + 1, xpxl2, fpart(yend) * xgap);
+            plot(ypxl2, xpxl2, alpha2A);
+            plot(ypxl2 + 1, xpxl2, alpha2B);
+            if (onStep) {
+                onStep({
+                    kind: 'end',
+                    steep,
+                    coord: xpxl2,
+                    exact: yend,
+                    fpart: fpart(yend),
+                    rfpart: rfpart(yend),
+                    xgap,
+                    p1: { x: ypxl2, y: xpxl2, alpha: alpha2A },
+                    p2: { x: ypxl2 + 1, y: xpxl2, alpha: alpha2B }
+                });
+            }
         } else {
-            plot(xpxl2, ypxl2, rfpart(yend) * xgap);
-            plot(xpxl2, ypxl2 + 1, fpart(yend) * xgap);
+            plot(xpxl2, ypxl2, alpha2A);
+            plot(xpxl2, ypxl2 + 1, alpha2B);
+            if (onStep) {
+                onStep({
+                    kind: 'end',
+                    steep,
+                    coord: xpxl2,
+                    exact: yend,
+                    fpart: fpart(yend),
+                    rfpart: rfpart(yend),
+                    xgap,
+                    p1: { x: xpxl2, y: ypxl2, alpha: alpha2A },
+                    p2: { x: xpxl2, y: ypxl2 + 1, alpha: alpha2B }
+                });
+            }
         }
 
         if (steep) {
             for (let x = xpxl1 + 1; x <= xpxl2 - 1; x++) {
-                plot(ipart(intery), x, rfpart(intery));
-                plot(ipart(intery) + 1, x, fpart(intery));
+                const a1 = rfpart(intery);
+                const a2 = fpart(intery);
+                plot(ipart(intery), x, a1);
+                plot(ipart(intery) + 1, x, a2);
+                if (onStep) {
+                    onStep({
+                        kind: 'step',
+                        steep,
+                        coord: x,
+                        exact: intery,
+                        fpart: a2,
+                        rfpart: a1,
+                        xgap: 1,
+                        p1: { x: ipart(intery), y: x, alpha: a1 },
+                        p2: { x: ipart(intery) + 1, y: x, alpha: a2 }
+                    });
+                }
                 intery += gradient;
             }
         } else {
             for (let x = xpxl1 + 1; x <= xpxl2 - 1; x++) {
-                plot(x, ipart(intery), rfpart(intery));
-                plot(x, ipart(intery) + 1, fpart(intery));
+                const a1 = rfpart(intery);
+                const a2 = fpart(intery);
+                plot(x, ipart(intery), a1);
+                plot(x, ipart(intery) + 1, a2);
+                if (onStep) {
+                    onStep({
+                        kind: 'step',
+                        steep,
+                        coord: x,
+                        exact: intery,
+                        fpart: a2,
+                        rfpart: a1,
+                        xgap: 1,
+                        p1: { x: x, y: ipart(intery), alpha: a1 },
+                        p2: { x: x, y: ipart(intery) + 1, alpha: a2 }
+                    });
+                }
                 intery += gradient;
             }
         }
     }
 
-
+    // Алгоритм Кастла-Питвея (Castle-Piteway) для генерации конических сечений (эллипс)
     static CastlePitewayEllipse(xc, yc, a, b, setPixel) {
         let x = 0;
         let y = b;
